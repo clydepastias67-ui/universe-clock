@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Universe Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div id="wrap" class="booting">
+  <canvas id="c"></canvas>
+
+  <div id="hud">
+    <div class="eon"><span id="eon">0.0</span><span class="unit">eons</span></div>
+    <div class="readout">
+      <div class="row"><span>Background temperature</span><span class="v" id="temp">1.00</span></div>
+      <div>
+        <div class="meter-head"><span>Total entropy</span><span class="v" id="entropy">0</span></div>
+        <div class="track"><div class="fill ember" id="entropyBar"></div></div>
+      </div>
+      <div>
+        <div class="meter-head"><span>Local order</span><span class="v" id="order">0.0</span></div>
+        <div class="track"><div class="fill verdigris" id="orderBar"></div></div>
+      </div>
+      <div class="row"><span>Stars alive</span><span class="v" id="stars">0</span></div>
+    </div>
+  </div>
+
+  <div id="log"></div>
+  <div id="hint">Choose a tool, then click the universe. Structures need a nearby star to survive.</div>
+
+  <div id="controls">
+    <div class="group">
+      <button id="playBtn">Pause</button>
+      <button class="speed on" data-speed="1">1x</button>
+      <button class="speed" data-speed="3">3x</button>
+      <button class="speed" data-speed="10">10x</button>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <button class="tool on" data-tool="inspect">Inspect</button>
+      <button class="tool" data-tool="build">Build structure</button>
+      <button class="tool" data-tool="shield">Shield planet</button>
+      <button class="tool" data-tool="boost">Boost star</button>
+    </div>
+    <div id="progress"><div id="progressFill"></div></div>
+    <button id="restartBtn">Restart</button>
+  </div>
+
+  <div class="overlay" id="introOverlay">
+    <div class="box">
+      <h2>Universe Clock</h2>
+      <p>The universe began hot, dense, and full of usable energy. Over the next 100 eons it will spread out and cool. This is the second law of thermodynamics: entropy, a measure of disorder, never decreases in an isolated system.</p>
+      <p><strong>Your goal:</strong> keep as much order alive as you can until heat death at eon 100. Order means living planets and structures. Stars supply the energy that keeps order going, and planets with the right temperature can develop life.</p>
+      <p>Every action costs entropy. Building, shielding, and boosting all leave disorder behind, so the aim is the most order for the least entropy. Choose a tool, then click the universe. Press Space to pause.</p>
+      <button id="beginBtn" class="begin">Begin</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="eventOverlay">
+    <div class="box">
+      <h2 id="eventTitle"></h2>
+      <p id="eventText"></p>
+      <div class="choices" id="eventChoices"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOverlay">
+    <div class="box">
+      <h2>Heat death</h2>
+      <p id="endText"></p>
+      <button id="endRestart" class="begin">Start a new universe</button>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts load in dependency order. Each file defines globals used by the next. -->
+<script src="js/config.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/effects.js"></script>
+<script src="js/render.js"></script>
+<script src="js/events.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

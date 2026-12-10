@@ -1,0 +1,86 @@
+:root {
+  --void: #0a0c16;
+  --starlight: #ece6d6;
+  --ember: #e0703a;
+  --verdigris: #6fbfa0;
+  --dust: #3b4262;
+  --muted: #8a8fa8;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--void); color: var(--starlight); font-family: var(--sans); overflow: hidden; }
+#wrap { position: relative; width: 100vw; height: 100vh; }
+canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+/* Left column: the eon numeral is the one memorable element */
+#hud { position: absolute; top: 36px; left: 40px; width: 320px; pointer-events: none; }
+.eon { display: flex; align-items: baseline; gap: 10px; }
+#eon { font-family: var(--serif); font-weight: 300; font-size: clamp(64px, 9vw, 116px); line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.unit { font-family: var(--serif); font-style: italic; font-size: 20px; color: var(--muted); }
+
+.readout { margin-top: 28px; display: grid; gap: 18px; }
+.row { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--muted); }
+.row .v { font-family: var(--serif); font-size: 22px; color: var(--starlight); font-variant-numeric: tabular-nums; }
+
+.meter-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.meter-head .v { font-family: var(--serif); font-size: 22px; color: var(--starlight); font-variant-numeric: tabular-nums; }
+.track { height: 2px; background: var(--dust); position: relative; }
+.fill { position: absolute; left: 0; top: 0; height: 100%; width: 0%; transition: width 0.6s ease; }
+.fill.ember { background: var(--ember); }
+.fill.verdigris { background: var(--verdigris); }
+
+/* Right column: plain log, no cards */
+#log { position: absolute; top: 36px; right: 40px; width: 300px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; line-height: 1.55; color: var(--muted); pointer-events: none; }
+.logline { border-left: 1px solid var(--dust); padding-left: 12px; }
+.logline:first-child { color: var(--starlight); border-left-color: var(--ember); }
+
+/* Hint sits above the controls, no box */
+#hint { position: absolute; bottom: 88px; left: 40px; font-size: 14px; color: var(--muted); pointer-events: none; max-width: min(560px, 80vw); line-height: 1.5; }
+
+/* Controls: text only, underline marks the active choice */
+#controls { position: absolute; bottom: 36px; left: 40px; right: 40px; display: flex; gap: 22px; flex-wrap: wrap; align-items: center; font-size: 14px; }
+.group { display: flex; gap: 18px; align-items: center; }
+.divider { width: 1px; height: 18px; background: var(--dust); }
+button { background: none; border: none; color: var(--muted); font: inherit; cursor: pointer; padding: 4px 0; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
+button:hover { color: var(--starlight); }
+button:focus-visible { outline: 1px solid var(--starlight); outline-offset: 4px; }
+button.on { color: var(--starlight); border-bottom-color: var(--starlight); }
+
+#progress { flex: 1; min-width: 120px; height: 1px; background: var(--dust); position: relative; }
+#progressFill { position: absolute; left: 0; top: 0; height: 1px; background: var(--starlight); width: 0%; transition: width 0.3s linear; }
+
+/* Overlays */
+.overlay { position: absolute; inset: 0; background: rgba(10, 12, 22, 0.84); display: none; align-items: center; justify-content: center; padding: 24px; }
+.overlay.show { display: flex; }
+.overlay.show .box { animation: rise 0.5s ease both; }
+.box { background: var(--void); border: 1px solid var(--dust); border-radius: 2px; padding: 40px; max-width: 520px; width: 100%; }
+.box h2 { font-family: var(--serif); font-weight: 300; font-size: 32px; line-height: 1.15; margin-bottom: 14px; }
+.box p { line-height: 1.6; color: var(--muted); margin-bottom: 22px; }
+.box strong { color: var(--starlight); font-weight: 500; }
+.choices { display: grid; gap: 10px; }
+.choices button { border: 1px solid var(--dust); border-radius: 2px; padding: 14px 16px; text-align: left; line-height: 1.4; color: var(--starlight); }
+.choices button:hover { border-color: var(--starlight); }
+.begin { border: 1px solid var(--starlight); border-radius: 2px; padding: 12px 18px; color: var(--starlight); }
+
+/* Booting: HUD and controls stay hidden during the big bang */
+#hud, #controls, #log, #hint { transition: opacity 0.9s ease; }
+#wrap.booting #hud, #wrap.booting #controls, #wrap.booting #log, #wrap.booting #hint { opacity: 0; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 760px) {
+  #hud { width: auto; right: 24px; left: 24px; top: 24px; }
+  #log { display: none; }
+  #controls { left: 24px; right: 24px; bottom: 24px; gap: 14px; }
+  #hint { left: 24px; bottom: 100px; }
+  .divider { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill { transition: none; }
+  #progressFill { transition: none; }
+  button { transition: none; }
+  .overlay.show .box { animation: none; }
+}
