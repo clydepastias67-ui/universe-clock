@@ -188,3 +188,52 @@ function stormFx() {
     }
   });
 }
+// Scenario: a black hole forms. A bright point shrinks to nothing and a ring spreads outward.
+function bhFormFx(x, y, delay = 0) {
+  addFx(delay + 1800, (ms, w, h) => {
+    const m = ms - delay;
+    if (m <= 0) return;
+    const k = clamp01(m / 1800);
+    const cx = x * w, cy = y * h;
+    const R = 60 * (1 - easeOut(k)) + 4;
+    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, R);
+    g.addColorStop(0, `rgba(236, 230, 214, ${0.7 * (1 - k)})`);
+    g.addColorStop(1, 'rgba(236, 230, 214, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(224, 112, 58, ${0.6 * (1 - k)})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, easeOut(k) * 120, 0, Math.PI * 2);
+    ctx.stroke();
+  });
+}
+
+// Scenario: a black hole evaporates. It brightens suddenly, flashes, and the light spreads out.
+function evapFx(x, y) {
+  addFx(2400, (ms, w, h) => {
+    const cx = x * w, cy = y * h;
+    const f = clamp01(ms / 500);
+    if (f < 1) {
+      const R = 16 + 60 * f;
+      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, R);
+      g.addColorStop(0, `rgba(255, 250, 235, ${0.95 * Math.sin(f * Math.PI)})`);
+      g.addColorStop(1, 'rgba(255, 250, 235, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 3; i++) {
+      const q = clamp01((ms - 300 - i * 300) / 1500);
+      if (q <= 0 || q >= 1) continue;
+      ctx.strokeStyle = `rgba(236, 230, 214, ${0.6 * (1 - q)})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, easeOut(q) * 160, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+}

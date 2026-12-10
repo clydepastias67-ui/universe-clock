@@ -255,6 +255,44 @@ function draw() {
       }
     }
 
+    if (b.type === 'blackhole') {
+      const appear = clamp01((performance.now() - b.born) / 1200);
+      if (appear <= 0) continue;
+      const rs = (5 + b.mass * 3) * appear;          // event horizon radius
+      const glowR = (30 + b.lum * 50) * appear;
+      const prevAlpha = ctx.globalAlpha;
+      const glow = ctx.createRadialGradient(px, py, rs, px, py, glowR);
+      glow.addColorStop(0, `rgba(224, 112, 58, ${Math.min(0.5, 0.3 * b.lum)})`);
+      glow.addColorStop(1, 'rgba(224, 112, 58, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(px, py, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Accretion disk: a tilted ring, drawn behind and in front of the hole for depth.
+      const ringA = 0.25 + Math.min(0.7, b.lum * 0.5);
+      const tilt = -0.35 + Math.sin(b.spin * 0.15) * 0.05;
+      const rx = rs * 2.8, ry = rs * 0.9;
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = `rgba(224, 150, 80, ${ringA * 0.6})`;
+      ctx.beginPath();
+      ctx.ellipse(px, py, rx, ry, tilt, Math.PI, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = VOID;
+      ctx.beginPath();
+      ctx.arc(px, py, rs, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = `rgba(236, 230, 214, ${0.55 * appear})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(240, 170, 100, ${ringA})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(px, py, rx, ry, tilt, 0, Math.PI);
+      ctx.stroke();
+      ctx.globalAlpha = prevAlpha;
+    }
+
     if (b.type === 'planet') {
       const r = 6 + Math.min(b.order, 3) * 1.5;
       drawPlanet(b, px, py, r);

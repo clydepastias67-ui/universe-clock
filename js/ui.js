@@ -23,6 +23,8 @@ function updateHUD() {
   document.getElementById('order').textContent = o.toFixed(1);
   document.getElementById('orderBar').style.width = Math.min(100, o / 6 * 100) + '%';
   document.getElementById('stars').textContent = starsAlive();
+  document.getElementById('holes').textContent = blackHolesAlive();
+  document.getElementById('eff').textContent = efficiency().toFixed(2);
   document.getElementById('progressFill').style.width = (t / MAX_T * 100) + '%';
 }
 
@@ -35,16 +37,29 @@ function endGame() {
   over = true;
   const structures = bodies.filter(b => b.type === 'structure').length;
   const lifePlanets = bodies.filter(b => b.type === 'planet' && b.order > 0.5).length;
+  const eff = efficiency();
+  const rating = ratingFor(eff);
+  const holes = blackHolesAlive();
+
   let verdict;
-  if (peakOrder > 4 && structures > 0) verdict = 'You built real pockets of order that held on for a long time. Each one cost the universe more entropy than it saved, which is exactly how the second law works.';
-  else if (peakOrder > 1) verdict = 'You kept some order alive for a while, but the universe won in the end. Entropy always wins, it just takes its time.';
+  if (rating === 'Brilliant') verdict = 'You kept a lot of order alive for very little entropy. The universe still won in the end, but you made it work for it.';
+  else if (rating === 'Steady') verdict = 'You built pockets of order that held on for a long time. Each one cost the universe more entropy than it saved, which is exactly how the second law works.';
+  else if (rating === 'Flickering') verdict = 'You kept some order alive for a while, but much of it was bought with expensive actions, and the universe won in the end.';
   else verdict = 'Almost nothing you did lasted. Without energy flowing through a system, order falls apart, and the universe slid toward uniform heat.';
+
+  let epilogue = '';
+  if (holes > 0) {
+    epilogue = `${holes === 1 ? 'A black hole is' : holes + ' black holes are'} still here, shrinking by Hawking radiation. They will outlast every star, but not forever. Eventually each one will shrink to nothing and vanish in a last flash.`;
+  } else if (lastEvapT !== null) {
+    epilogue = `The last black hole evaporated at eon ${lastEvapT.toFixed(1)}. After that flash, only thin, cold radiation was left.`;
+  }
 
   document.getElementById('endText').innerHTML =
     `Total entropy reached <strong>${S.toFixed(1)}</strong>.<br>` +
-    `Your peak local order was <strong>${peakOrder.toFixed(1)}</strong>.<br>` +
+    `Order held across time: <strong>${orderEons.toFixed(0)}</strong> order-eons. Peak local order: <strong>${peakOrder.toFixed(1)}</strong>.<br>` +
+    `Efficiency: <strong>${eff.toFixed(2)}</strong> order per entropy (<strong>${rating}</strong>).<br>` +
     `Structures still standing: <strong>${structures}</strong>. Living planets: <strong>${lifePlanets}</strong>.<br><br>` +
-    verdict;
+    verdict + (epilogue ? '<br><br>' + epilogue : '');
   document.getElementById('endOverlay').classList.add('show');
 }
 
@@ -65,6 +80,7 @@ canvas.addEventListener('click', e => {
     if (!nearest) return setHint('Empty space. Nothing is here.');
     if (nearest.type === 'star') setHint(nearest.dead ? 'A dead star. Its fuel is gone.' : `A star with ${nearest.fuel.toFixed(0)} fuel left. ${nearest.boost > 0 ? 'It is currently boosted.' : ''}`);
     if (nearest.type === 'planet') setHint(`A planet at temperature ${nearest.temp.toFixed(2)}. ${nearest.shielded ? 'It is shielded.' : ''} ${nearest.temp > 0.35 && nearest.temp < 0.75 ? 'It is in the habitable range.' : 'It is outside the habitable range.'}`);
+    if (nearest.type === 'blackhole') setHint(`A black hole of mass ${nearest.mass.toFixed(2)}. Its disk glows at ${nearest.lum.toFixed(2)} and fades unless fed. Hawking radiation is slowly shrinking it, and it shrinks faster as it gets smaller.`);
     if (nearest.type === 'structure') setHint(`A structure with order ${nearest.order.toFixed(2)}. It needs a nearby star to keep going.`);
     return;
   }
@@ -87,6 +103,16 @@ canvas.addEventListener('click', e => {
     ripple(nearest.x, nearest.y, '236, 230, 214', 900, 26);
     S += 2;
     addLog('You shield a planet. Its temperature holds steady, but the shield gives off energy as heat.');
+    return;
+  }
+
+  if (tool === 'feed') {
+    if (!nearest || nearest.type !== 'blackhole') return setHint('Click a black hole to feed it.');
+    nearest.disk = Math.min(2.2, nearest.disk + 1.0);
+    nearest.mass += 0.3;
+    ripple(nearest.x, nearest.y, '224, 112, 58', 1600, 90, 3, 300);
+    S += 3;
+    addLog('You feed a black hole. Its disk blazes and warms everything nearby, but infalling matter makes entropy faster than anything else.');
     return;
   }
 
@@ -119,7 +145,8 @@ function setupControls() {
         inspect: 'Click any body to learn about it.',
         build: 'Click empty space to build a structure. It will only survive near a star.',
         shield: 'Click a planet to shield it from cooling. It costs entropy.',
-        boost: 'Click a star to boost its output. It burns fuel faster.'
+        boost: 'Click a star to boost its output. It burns fuel faster.',
+        feed: 'Click a black hole to feed its disk. It warms nearby planets and structures, but costs entropy.'
       };
       setHint(hints[tool]);
     };

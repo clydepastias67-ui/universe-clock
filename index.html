@@ -26,6 +26,8 @@
         <div class="track"><div class="fill verdigris" id="orderBar"></div></div>
       </div>
       <div class="row"><span>Stars alive</span><span class="v" id="stars">0</span></div>
+      <div class="row" id="holesRow"><span>Black holes</span><span class="v" id="holes">0</span></div>
+      <div class="row"><span>Efficiency (order per entropy)</span><span class="v" id="eff">0.00</span></div>
     </div>
   </div>
 
@@ -45,6 +47,7 @@
       <button class="tool" data-tool="build">Build structure</button>
       <button class="tool" data-tool="shield">Shield planet</button>
       <button class="tool" data-tool="boost">Boost star</button>
+      <button class="tool" data-tool="feed">Feed black hole</button>
     </div>
     <div id="progress"><div id="progressFill"></div></div>
     <button id="restartBtn">Restart</button>
@@ -56,6 +59,7 @@
       <p>The universe began hot, dense, and full of usable energy. Over the next 100 eons it will spread out and cool. This is the second law of thermodynamics: entropy, a measure of disorder, never decreases in an isolated system.</p>
       <p><strong>Your goal:</strong> keep as much order alive as you can until heat death at eon 100. Order means living planets and structures. Stars supply the energy that keeps order going, and planets with the right temperature can develop life.</p>
       <p>Every action costs entropy. Building, shielding, and boosting all leave disorder behind, so the aim is the most order for the least entropy. Choose a tool, then click the universe. Press Space to pause.</p>
+      <p>Massive stars can end as black holes. They pull in whatever drifts close and glow while matter falls in, and over a very long time they evaporate. Your score is efficiency: order held over time, divided by the entropy it cost.</p>
       <button id="beginBtn" class="begin">Begin</button>
     </div>
   </div>
