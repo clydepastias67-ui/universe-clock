@@ -125,6 +125,49 @@ function scatterGas() {
   });
 }
 
+// Scenario: two stars merge. Their glows converge, flash at the midpoint, and send a shockwave outward.
+function mergeFx(ax, ay, bx, by, mx, my) {
+  const dur = 2600;
+  addFx(dur, (ms, w, h) => {
+    if (ms < 1000) {
+      const k = easeOut(clamp01(ms / 1000));
+      for (const [sx, sy] of [[ax, ay], [bx, by]]) {
+        const x = (sx + (mx - sx) * k) * w;
+        const y = (sy + (my - sy) * k) * h;
+        const R = 40 * (1 - k * 0.5) + 10;
+        const g = ctx.createRadialGradient(x, y, 1, x, y, R);
+        g.addColorStop(0, `rgba(236, 230, 214, ${0.5 * (1 - k * 0.3)})`);
+        g.addColorStop(1, 'rgba(236, 230, 214, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, R, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const f = clamp01((ms - 1000) / 500);
+    if (f > 0 && f < 1) {
+      const cx = mx * w, cy = my * h, R = 20 + 80 * f;
+      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, R);
+      g.addColorStop(0, `rgba(236, 230, 214, ${0.8 * Math.sin(f * Math.PI)})`);
+      g.addColorStop(1, 'rgba(236, 230, 214, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const q = clamp01((ms - 1000) / 1600);
+    if (q > 0 && q < 1) {
+      ctx.strokeStyle = `rgba(224, 112, 58, ${0.7 * (1 - q)})`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(mx * w, my * h, easeOut(q) * 140, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+}
+
 // Scenario: a cosmic ray storm. Streaks sweep diagonally across the sky.
 function stormFx() {
   const dur = 2000;

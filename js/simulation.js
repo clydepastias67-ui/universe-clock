@@ -73,6 +73,52 @@ function init() {
   updateButtons();
 }
 
+const STAR_PULL = 0.005;        // how fast nearby stars drift toward each other, per eon
+const STAR_PULL_RANGE = 0.45;   // stars farther apart than this don't feel each other
+const MERGE_DIST = 0.06;        // stars closer than this merge
+
+// Nearby stars drift toward each other. Stars that get close enough merge.
+function updateStarPairs(dt) {
+  const alive = bodies.filter(b => b.type === 'star' && !b.dead);
+  for (let i = 0; i < alive.length; i++) {
+    for (let j = i + 1; j < alive.length; j++) {
+      const a = alive[i], b = alive[j];
+      const d = dist(a, b);
+      if (d < MERGE_DIST) { mergeStars(a, b); return; }
+      if (d < STAR_PULL_RANGE && d > 0) {
+        const move = STAR_PULL * dt;
+        const ux = (b.x - a.x) / d, uy = (b.y - a.y) / d;
+        a.x += ux * move; a.y += uy * move;
+        b.x -= ux * move; b.y -= uy * move;
+      }
+    }
+  }
+}
+
+// Merge two stars into one. The brighter (more fuel) star survives at the midpoint.
+function mergeStars(a, b) {
+  const survivor = a.fuel >= b.fuel ? a : b;
+  const absorbed = survivor === a ? b : a;
+  const ax = a.x, ay = a.y, bx = b.x, by = b.y;
+  const mx = (ax + bx) / 2, my = (ay + by) / 2;
+
+  mergeFx(ax, ay, bx, by, mx, my);
+
+  survivor.x = mx;
+  survivor.y = my;
+  survivor.fuel = Math.min(140, survivor.fuel + absorbed.fuel * 0.6);
+  survivor.lum = 1;
+
+  // Planets of the absorbed star now orbit the survivor
+  for (const p of bodies) {
+    if (p.type === 'planet' && p.orbit && p.orbit.star === absorbed) p.orbit.star = survivor;
+  }
+  bodies = bodies.filter(x => x !== absorbed);
+
+  S += 3;
+  addLog('Two stars collide and merge into one brighter star. Their combined energy spreads outward.');
+}
+
 // One simulation step of dt eons.
 function step(dt) {
   t = Math.min(MAX_T, t + dt);
@@ -93,6 +139,8 @@ function step(dt) {
       addLog('A star has burned out and gone dark. Its energy is now spread across the universe.');
     }
   }
+
+  updateStarPairs(dt);
 
   for (const p of bodies.filter(b => b.type === 'planet')) {
     let warm = 0;
