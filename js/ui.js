@@ -71,7 +71,9 @@ canvas.addEventListener('click', e => {
 
   if (tool === 'build') {
     if (nearest) return setHint('Too close to something else. Pick an open spot.');
-    bodies.push(makeBody('structure', nx, ny));
+    const sb = makeBody('structure', nx, ny);
+    bodies.push(sb);
+    attachStructure(sb);
     ripple(nx, ny, '111, 191, 160', 900, 30);
     S += 1;
     addLog('You built a structure. Its order is paid for by heat it radiates into the universe.');

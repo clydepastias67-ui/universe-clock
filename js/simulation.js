@@ -18,6 +18,27 @@ function placePlanet(p) {
   p.y = o.star.y + Math.sin(o.angle) * d;
 }
 
+// Nearest living star within maxD of point p, or null.
+function nearestLivingStar(p, maxD) {
+  let best = null, bestD = maxD;
+  for (const s of bodies) {
+    if (s.type !== 'star' || s.dead) continue;
+    const d = dist(p, s);
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  return best;
+}
+
+// Attach a structure to the nearest living star, keeping its current offset so it moves with the star.
+function attachStructure(b) {
+  const h = nearestLivingStar(b, 0.3);
+  b.host = h;
+  if (h) {
+    b.offX = b.x - h.x;
+    b.offY = b.y - h.y;
+  }
+}
+
 // Local order: the sum of structure and planet order.
 function O() {
   let total = 0;
@@ -113,6 +134,13 @@ function mergeStars(a, b) {
   for (const p of bodies) {
     if (p.type === 'planet' && p.orbit && p.orbit.star === absorbed) p.orbit.star = survivor;
   }
+  for (const sb of bodies) {
+    if (sb.type === 'structure' && sb.host === absorbed) {
+      sb.host = survivor;
+      sb.offX = sb.x - survivor.x;
+      sb.offY = sb.y - survivor.y;
+    }
+  }
   bodies = bodies.filter(x => x !== absorbed);
 
   S += 3;
@@ -172,7 +200,12 @@ function step(dt) {
   }
 
   for (const b of bodies.filter(b => b.type === 'structure')) {
-    const near = stars.some(s => dist(b, s) < 0.3 && s.lum > 0.2);
+    if (!b.host || b.host.dead) attachStructure(b);
+    if (b.host) {
+      b.x = b.host.x + b.offX;
+      b.y = b.host.y + b.offY;
+    }
+    const near = !!b.host && !b.host.dead && b.host.lum > 0.2;
     b.order += (near ? 0.02 : -0.12) * dt;
     b.order = Math.min(2, b.order);
     b.pulse += dt;
