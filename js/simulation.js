@@ -103,7 +103,7 @@ const STAR_BURN = 0.9;          // fuel a star burns per eon
 const BH_STAR_FUEL = 75;        // a star that started with at least this much fuel collapses into a black hole when it dies
 const COLLAPSE_FUEL = 90;       // two merging stars with at least this much combined fuel collapse straight into a black hole
 const FUEL_TO_MASS = 1 / 45;    // black hole mass from the fuel of the star(s) that made it
-const BH_RANGE = 0.35;          // stars this close feel the black hole's pull
+const BH_RANGE = 0.3;           // stars this close feel the black hole's pull
 const BH_PULL = 0.006;          // drift speed toward a black hole, per unit mass, per eon
 const SWALLOW_DIST = 0.04;      // anything this close is swallowed
 const CAPTURE_RANGE = 0.25;     // free-floating planets this close fall into orbit around it
@@ -189,7 +189,7 @@ function updateBlackHoles(dt) {
       const d = dist(s, bh);
       if (d < SWALLOW_DIST) { swallowStar(bh, s); continue; }
       if (d < BH_RANGE) {
-        const move = BH_PULL * bh.mass * dt;
+        const move = BH_PULL * bh.mass * 2 * (1 - d / BH_RANGE) * dt;
         s.x += (bh.x - s.x) / d * move;
         s.y += (bh.y - s.y) / d * move;
       }
@@ -243,8 +243,8 @@ function ratingFor(e) {
   return 'Faint';
 }
 
-const STAR_PULL = 0.005;        // how fast nearby stars drift toward each other, per eon
-const STAR_PULL_RANGE = 0.45;   // stars farther apart than this don't feel each other
+const STAR_PULL = 0.005;        // base drift speed of stars toward each other, per eon
+const STAR_PULL_RANGE = 0.2;    // only stars this close feel each other; the pull gets stronger as they get closer
 const MERGE_DIST = 0.06;        // stars closer than this merge
 
 // Nearby stars drift toward each other. Stars that get close enough merge.
@@ -256,7 +256,7 @@ function updateStarPairs(dt) {
       const d = dist(a, b);
       if (d < MERGE_DIST) { mergeStars(a, b); return; }
       if (d < STAR_PULL_RANGE && d > 0) {
-        const move = STAR_PULL * dt;
+        const move = STAR_PULL * 2 * (1 - d / STAR_PULL_RANGE) * dt;
         const ux = (b.x - a.x) / d, uy = (b.y - a.y) / d;
         a.x += ux * move; a.y += uy * move;
         b.x -= ux * move; b.y -= uy * move;

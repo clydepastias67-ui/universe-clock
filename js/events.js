@@ -1,10 +1,17 @@
 // Random events. Each event offers two choices with different entropy costs.
 
+// Events can list what they need (a living star, a planet). One that can't happen right now is skipped.
 function pickEvent() {
-  if (eventQueue.length === 0) {
-    eventQueue = EVENTS.slice().sort(() => Math.random() - 0.5);
+  const ok = ev => !ev.needs || ev.needs();
+  if (!EVENTS.some(ok)) return null;
+  for (let tries = 0; tries < 2; tries++) {
+    if (eventQueue.length === 0) eventQueue = EVENTS.slice().sort(() => Math.random() - 0.5);
+    for (let i = eventQueue.length - 1; i >= 0; i--) {
+      if (ok(eventQueue[i])) return eventQueue.splice(i, 1)[0];
+    }
+    eventQueue = [];
   }
-  return eventQueue.pop();
+  return null;
 }
 
 function pickStar() {
@@ -14,6 +21,7 @@ function pickStar() {
 
 function triggerEvent() {
   const ev = pickEvent();
+  if (!ev) { nextEvent = t + 3; return; }   // nothing can happen right now, so try again soon
   eventOpen = true;
   document.getElementById('eventTitle').textContent = ev.title;
   document.getElementById('eventText').textContent = ev.text;
@@ -36,6 +44,7 @@ function triggerEvent() {
 const EVENTS = [
   {
     title: 'A star runs low',
+    needs: () => !!pickStar(),
     text: 'One of the stars is nearly out of fuel. Its planets are already cooling.',
     choices: [
       { label: 'Let it burn down', fn: () => {
@@ -72,6 +81,7 @@ const EVENTS = [
   },
   {
     title: 'A cosmic ray storm',
+    needs: () => bodies.some(b => b.type === 'planet'),
     text: 'High-energy particles are sweeping across the planets. Their surfaces are about to take a beating.',
     choices: [
       { label: 'Shield every planet', fn: () => {
