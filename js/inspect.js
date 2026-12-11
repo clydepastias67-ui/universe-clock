@@ -122,12 +122,16 @@ function drawInspectCanvas(b) {
     } else {
       const pulse = 1 + Math.sin(b.pulse * 3) * 0.06;
       const r = (22 + b.order * 6) * pulse;
-      hexagon(cx, cy, r);
-      ctx.fillStyle = `rgba(111, 191, 160, ${0.18 + b.order * 0.2})`;
-      ctx.fill();
-      ctx.strokeStyle = '#6fbfa0';
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
+      if (structureReady()) {
+        drawStructureSprite(b, cx, cy, r);
+      } else {
+        hexagon(cx, cy, r);
+        ctx.fillStyle = `rgba(111, 191, 160, ${0.18 + b.order * 0.2})`;
+        ctx.fill();
+        ctx.strokeStyle = '#6fbfa0';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
     }
   } finally {
     ctx = main;

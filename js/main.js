@@ -36,6 +36,7 @@ function frame(now) {
   try { draw(); } catch (err) { if (!frame.failed) { frame.failed = true; console.error('draw failed', err); } }
   try { updateInspect(); } catch (err) { console.error('inspect failed', err); closeInspect(); }
   updateHUD();
+  try { audioUpdate(t); } catch (err) { console.error('audio failed', err); }
   requestAnimationFrame(frame);
 }
 

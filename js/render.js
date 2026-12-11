@@ -362,12 +362,16 @@ function draw() {
     if (b.type === 'structure') {
       const pulse = 1 + Math.sin(b.pulse * 3) * 0.06;
       const r = (6 + b.order * 2) * pulse;
-      hexagon(px, py, r);
-      ctx.fillStyle = `rgba(111, 191, 160, ${0.18 + b.order * 0.2})`;
-      ctx.fill();
-      ctx.strokeStyle = '#6fbfa0';
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
+      if (structureReady()) {
+        drawStructureSprite(b, px, py, r);
+      } else {
+        hexagon(px, py, r);
+        ctx.fillStyle = `rgba(111, 191, 160, ${0.18 + b.order * 0.2})`;
+        ctx.fill();
+        ctx.strokeStyle = '#6fbfa0';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
     }
   }
   drawFx(w, h);

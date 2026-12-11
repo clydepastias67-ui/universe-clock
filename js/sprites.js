@@ -137,4 +137,31 @@ function drawPlanetSprite(b, px, py, r) {
   ctx.restore();
 }
 
+// The structure loads on its own, so it shows even if the other sprite files are missing.
+function loadStructureSprite() {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = c.height = SPRITE_PX;
+    c.getContext('2d').drawImage(img, 0, 0, SPRITE_PX, SPRITE_PX);
+    sprites['structure'] = c;
+  };
+  img.src = 'assets/structure.svg';
+}
+
+function structureReady() { return !!sprites['structure']; }
+
+// The SVG's outer frame spans 112 of its 128 units, so the sprite is sized to match the old hexagon radius r.
+// The frame rotates slowly with the simulation clock and brightens with order.
+function drawStructureSprite(b, px, py, r) {
+  const size = r * 2 * (128 / 112);
+  const alpha = clamp01(0.5 + b.order * 0.25);
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(b.pulse * 0.15);
+  drawSprite('structure', 0, 0, size, alpha);
+  ctx.restore();
+}
+
 loadSprites();
+loadStructureSprite();

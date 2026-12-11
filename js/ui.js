@@ -155,12 +155,14 @@ function setupControls() {
 
   document.getElementById('beginBtn').onclick = () => {
     started = true;
+    audioStart();
     document.getElementById('introOverlay').classList.remove('show');
   };
   document.getElementById('orbitBtn').onclick = e => {
     showOrbits = !showOrbits;
     e.currentTarget.classList.toggle('on', showOrbits);
   };
+  document.getElementById('soundBtn').onclick = toggleSound;
   document.getElementById('restartBtn').onclick = init;
   document.getElementById('endRestart').onclick = init;
 }
