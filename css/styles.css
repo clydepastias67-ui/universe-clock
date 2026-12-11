@@ -40,6 +40,8 @@ canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
 #hint { position: absolute; bottom: 88px; left: 40px; font-size: 14px; color: var(--muted); pointer-events: none; max-width: min(560px, 80vw); line-height: 1.5; }
 
 /* Controls: text only, underline marks the active choice */
+#controls { pointer-events: none; }
+#controls button, #controls #progress { pointer-events: auto; }
 #controls { position: absolute; bottom: 36px; left: 40px; right: 40px; display: flex; gap: 22px; flex-wrap: wrap; align-items: center; font-size: 14px; }
 .group { display: flex; gap: 18px; align-items: center; }
 .divider { width: 1px; height: 18px; background: var(--dust); }
@@ -84,3 +86,17 @@ button.on { color: var(--starlight); border-bottom-color: var(--starlight); }
   button { transition: none; }
   .overlay.show .box { animation: none; }
 }
+
+/* Inspect panel: live close-up of the selected body, centred at the top */
+#inspectPanel { position: absolute; top: 36px; left: 0; right: 0; margin: 0 auto; width: fit-content; display: none; gap: 16px; align-items: center; padding: 12px 40px 12px 12px; background: rgba(10, 12, 22, 0.88); border: 1px solid var(--dust); border-radius: 2px; z-index: 5; }
+#inspectPanel.show { display: flex; animation: rise 0.3s ease both; }
+#inspectCanvas { width: 150px; height: 150px; border: 1px solid var(--dust); border-radius: 2px; cursor: default; flex: none; }
+#inspectInfo { min-width: 150px; font-size: 13px; color: var(--muted); }
+.iname { font-family: var(--serif); font-size: 24px; color: var(--starlight); line-height: 1.1; }
+.isub { font-style: italic; margin: 2px 0 12px; }
+.irow { display: flex; justify-content: space-between; gap: 18px; padding: 4px 0; border-top: 1px solid var(--dust); }
+.irow span:last-child { color: var(--starlight); font-variant-numeric: tabular-nums; }
+#inspectPanel { pointer-events: none; }
+#inspectClose { pointer-events: auto; position: absolute; top: 6px; right: 10px; font-size: 20px; line-height: 1; padding: 0 2px; }
+@media (max-width: 900px) { #inspectPanel { top: 24px; } }
+@media (max-width: 480px) { #inspectCanvas { width: 110px; height: 110px; } #inspectInfo { min-width: 110px; } }
