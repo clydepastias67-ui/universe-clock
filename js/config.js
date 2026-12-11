@@ -7,7 +7,7 @@ const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BANG_MS = REDUCED ? 1 : 3200;
 
 const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');   // reassigned briefly by inspect.js to draw the close-up
 
 // Big bang and startup state. "started" flips to true when the player clicks Begin.
 let bangStart = performance.now();

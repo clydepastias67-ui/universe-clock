@@ -77,7 +77,8 @@ canvas.addEventListener('click', e => {
   }
 
   if (tool === 'inspect') {
-    if (!nearest) return setHint('Empty space. Nothing is here.');
+    if (!nearest) { closeInspect(); return setHint('Empty space. Nothing is here.'); }
+    inspectBody(nearest);
     if (nearest.type === 'star') setHint(nearest.dead ? 'A dead star. Its fuel is gone.' : `A star with ${nearest.fuel.toFixed(0)} fuel left. ${nearest.boost > 0 ? 'It is currently boosted.' : ''}`);
     if (nearest.type === 'planet') setHint(`A planet at temperature ${nearest.temp.toFixed(2)}. ${nearest.shielded ? 'It is shielded.' : ''} ${nearest.temp > 0.35 && nearest.temp < 0.75 ? 'It is in the habitable range.' : 'It is outside the habitable range.'}`);
     if (nearest.type === 'blackhole') setHint(`A black hole of mass ${nearest.mass.toFixed(2)}. Its disk glows at ${nearest.lum.toFixed(2)} and fades unless fed. Hawking radiation is slowly shrinking it, and it shrinks faster as it gets smaller.`);
@@ -155,6 +156,10 @@ function setupControls() {
   document.getElementById('beginBtn').onclick = () => {
     started = true;
     document.getElementById('introOverlay').classList.remove('show');
+  };
+  document.getElementById('orbitBtn').onclick = e => {
+    showOrbits = !showOrbits;
+    e.currentTarget.classList.toggle('on', showOrbits);
   };
   document.getElementById('restartBtn').onclick = init;
   document.getElementById('endRestart').onclick = init;

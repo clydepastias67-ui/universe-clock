@@ -61,16 +61,16 @@ function sunGlowRGB(lum) {
   return ca.map((v, i) => Math.round(v + (cb[i] - v) * k)).join(', ');
 }
 
-function drawSunSprite(b, px, py) {
-  const bodyR = 6 + Math.min(1, b.lum) * 6;
+function drawSunSprite(b, px, py, scale = 1) {
+  const bodyR = (6 + Math.min(1, b.lum) * 6) * scale;
   const size = bodyR / 22 * 128;
   const [lo, hi, k] = stagePair(SUN_STOPS, b.lum);
   drawSprite(lo, px, py, size, 1);
   if (hi !== lo) drawSprite(hi, px, py, size, k);
 }
 
-function drawDeadSunSprite(px, py) {
-  drawSprite('sun-dead', px, py, 9 / 22 * 128);
+function drawDeadSunSprite(px, py, scale = 1) {
+  drawSprite('sun-dead', px, py, 9 / 22 * 128 * scale);
 }
 
 // ---- Black holes: bright disk -> dim disk -> evaporating ----

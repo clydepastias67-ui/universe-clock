@@ -33,7 +33,8 @@ function frame(now) {
     if (t >= MAX_T) endGame();
   }
 
-  draw();
+  try { draw(); } catch (err) { if (!frame.failed) { frame.failed = true; console.error('draw failed', err); } }
+  try { updateInspect(); } catch (err) { console.error('inspect failed', err); closeInspect(); }
   updateHUD();
   requestAnimationFrame(frame);
 }

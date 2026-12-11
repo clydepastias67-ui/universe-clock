@@ -31,6 +31,12 @@
     </div>
   </div>
 
+  <div id="inspectPanel">
+    <canvas id="inspectCanvas"></canvas>
+    <div id="inspectInfo"></div>
+    <button id="inspectClose" aria-label="Close">×</button>
+  </div>
+
   <div id="log"></div>
   <div id="hint">Choose a tool, then click the universe. Structures need a nearby star to survive.</div>
 
@@ -48,6 +54,10 @@
       <button class="tool" data-tool="shield">Shield planet</button>
       <button class="tool" data-tool="boost">Boost star</button>
       <button class="tool" data-tool="feed">Feed black hole</button>
+    </div>
+    <div class="divider"></div>
+    <div class="group">
+      <button id="orbitBtn" class="on">Orbits</button>
     </div>
     <div id="progress"><div id="progressFill"></div></div>
     <button id="restartBtn">Restart</button>
@@ -87,6 +97,7 @@
 <script src="js/effects.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/render.js"></script>
+<script src="js/inspect.js"></script>
 <script src="js/events.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>

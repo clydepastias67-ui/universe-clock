@@ -1,5 +1,35 @@
 // Drawing code. Reads state from simulation.js and effects from effects.js.
 
+// True only when sprites.js loaded and every SVG is ready. Otherwise the original vector drawing is used.
+function useSprites() { return typeof spritesReady === 'function' && spritesReady(); }
+
+let showOrbits = true;
+
+// Orbit paths: the same ellipse placePlanet() moves each planet along.
+function drawOrbits(w, h, intro) {
+  const sel = typeof inspected !== 'undefined' ? inspected : null;
+  ctx.save();
+  ctx.lineWidth = 1;
+  ctx.setLineDash([2, 6]);
+  for (const p of bodies) {
+    if (p.type !== 'planet' || !p.orbit || !p.orbit.star || p.orbit.star.dead) continue;
+    const o = p.orbit;
+    const picked = sel === p || sel === o.star;
+    const rgb = o.star.type === 'blackhole' ? '224, 150, 80' : '236, 230, 214';
+    ctx.strokeStyle = `rgba(${rgb}, ${(picked ? 0.4 : 0.11) * intro})`;
+    ctx.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const a = (i / 72) * Math.PI * 2;
+      const d = o.r0 * (1 + o.ecc * Math.cos(a));
+      const x = (o.star.x + Math.cos(a) * d) * w;
+      const y = (o.star.y + Math.sin(a) * d) * h;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawBang(w, h, p) {
   p = clamp01(p);
   ctx.fillStyle = VOID;
@@ -199,6 +229,8 @@ function draw() {
   ctx.fillStyle = `rgba(40, 44, 70, ${0.18 * (t / MAX_T)})`;
   ctx.fillRect(0, 0, w, h);
 
+  if (showOrbits) drawOrbits(w, h, intro);
+
   ctx.globalAlpha = intro;
   for (const b of bodies) {
     const px = b.x * w, py = b.y * h;
@@ -228,7 +260,7 @@ function draw() {
           ctx.arc(px, py, 8 + (1 - k) * 36, 0, Math.PI * 2);
           ctx.stroke();
         }
-        if (spritesReady()) {
+        if (useSprites()) {
           drawDeadSunSprite(px, py);
         } else {
           ctx.strokeStyle = '#3b4262';
@@ -240,14 +272,14 @@ function draw() {
         continue;
       }
       const glow = ctx.createRadialGradient(px, py, 2, px, py, 40 + b.lum * 60);
-      const tint = spritesReady() ? sunGlowRGB(b.lum) : '236, 230, 214';
+      const tint = useSprites() ? sunGlowRGB(b.lum) : '236, 230, 214';
       glow.addColorStop(0, `rgba(${tint}, ${0.45 * Math.min(1, b.lum)})`);
       glow.addColorStop(1, `rgba(${tint}, 0)`);
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(px, py, 40 + b.lum * 60, 0, Math.PI * 2);
       ctx.fill();
-      if (spritesReady()) {
+      if (useSprites()) {
         drawSunSprite(b, px, py);
       } else {
         ctx.fillStyle = b.lum > 0.3 ? '#ece6d6' : '#8a8478';
@@ -278,7 +310,7 @@ function draw() {
       ctx.arc(px, py, glowR, 0, Math.PI * 2);
       ctx.fill();
 
-      if (spritesReady()) {
+      if (useSprites()) {
         drawBlackHoleSprite(b, px, py, rs, appear);
       } else {
         // Accretion disk: a tilted ring, drawn behind and in front of the hole for depth.
@@ -307,8 +339,8 @@ function draw() {
     }
 
     if (b.type === 'planet') {
-      const r = (spritesReady() ? 9 : 6) + Math.min(b.order, 3) * (spritesReady() ? 2 : 1.5);
-      if (spritesReady()) drawPlanetSprite(b, px, py, r); else drawPlanet(b, px, py, r);
+      const r = (useSprites() ? 9 : 6) + Math.min(b.order, 3) * (useSprites() ? 2 : 1.5);
+      if (useSprites()) drawPlanetSprite(b, px, py, r); else drawPlanet(b, px, py, r);
       if (b.order > 0.2) {
         ctx.strokeStyle = `rgba(111, 191, 160, ${Math.min(1, b.order / 2)})`;
         ctx.lineWidth = 1.2;

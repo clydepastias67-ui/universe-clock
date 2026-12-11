@@ -61,6 +61,7 @@ function init() {
   speed = 1;
   tool = 'inspect';
   bodies = [];
+  if (typeof closeInspect === 'function') closeInspect();
   peakOrder = 0;
   orderEons = 0;
   lastEvapT = null;
