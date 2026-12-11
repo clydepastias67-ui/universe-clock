@@ -99,6 +99,36 @@ function init() {
 }
 
 
+// ---- Rogue planets ----
+const STAR_CAPTURE_RANGE = 0.12;  // free-floating planets this close fall into orbit around a star
+const ROGUE_PULL = 0.004;         // free-floating planets drift toward stars within STAR_PULL_RANGE, per eon
+
+// Free-floating planets drift toward nearby stars and fall into orbit when close enough.
+// Black holes capture their own planets in updateBlackHoles().
+function captureRoguePlanets(dt) {
+  for (const p of bodies.filter(b => b.type === 'planet' && !b.orbit)) {
+    let best = null, bestD = STAR_PULL_RANGE;
+    for (const s of bodies) {
+      if (s.type !== 'star' || s.dead) continue;
+      const d = dist(p, s);
+      if (d < bestD) { bestD = d; best = s; }
+    }
+    if (!best) continue;
+    if (bestD < STAR_CAPTURE_RANGE) {
+      const ecc = 0.15;
+      const angle = Math.atan2(p.y - best.y, p.x - best.x);
+      const r0 = Math.max(0.09, bestD / (1 + ecc * Math.cos(angle)));
+      p.orbit = { star: best, r0, ecc, angle, omega: 0.08 / Math.pow(r0, 1.5) };
+      ripple(p.x, p.y, '111, 191, 160', 1000, 34);
+      addLog('A drifting planet is captured by a star and begins to orbit it.');
+    } else {
+      const move = ROGUE_PULL * dt;
+      p.x += (best.x - p.x) / bestD * move;
+      p.y += (best.y - p.y) / bestD * move;
+    }
+  }
+}
+
 // ---- Black holes ----
 const STAR_BURN = 0.9;          // fuel a star burns per eon
 const BH_STAR_FUEL = 75;        // a star that started with at least this much fuel collapses into a black hole when it dies
@@ -327,6 +357,7 @@ function step(dt) {
 
   updateStarPairs(dt);
   radiation += updateBlackHoles(dt);
+  captureRoguePlanets(dt);
 
   for (const p of bodies.filter(b => b.type === 'planet')) {
     let warm = 0;
