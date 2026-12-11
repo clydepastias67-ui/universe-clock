@@ -228,24 +228,33 @@ function draw() {
           ctx.arc(px, py, 8 + (1 - k) * 36, 0, Math.PI * 2);
           ctx.stroke();
         }
-        ctx.strokeStyle = '#3b4262';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.arc(px, py, 8, 0, Math.PI * 2);
-        ctx.stroke();
+        if (spritesReady()) {
+          drawDeadSunSprite(px, py);
+        } else {
+          ctx.strokeStyle = '#3b4262';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(px, py, 8, 0, Math.PI * 2);
+          ctx.stroke();
+        }
         continue;
       }
       const glow = ctx.createRadialGradient(px, py, 2, px, py, 40 + b.lum * 60);
-      glow.addColorStop(0, `rgba(236, 230, 214, ${0.45 * b.lum})`);
-      glow.addColorStop(1, 'rgba(236, 230, 214, 0)');
+      const tint = spritesReady() ? sunGlowRGB(b.lum) : '236, 230, 214';
+      glow.addColorStop(0, `rgba(${tint}, ${0.45 * Math.min(1, b.lum)})`);
+      glow.addColorStop(1, `rgba(${tint}, 0)`);
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(px, py, 40 + b.lum * 60, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = b.lum > 0.3 ? '#ece6d6' : '#8a8478';
-      ctx.beginPath();
-      ctx.arc(px, py, 6 + b.lum * 6, 0, Math.PI * 2);
-      ctx.fill();
+      if (spritesReady()) {
+        drawSunSprite(b, px, py);
+      } else {
+        ctx.fillStyle = b.lum > 0.3 ? '#ece6d6' : '#8a8478';
+        ctx.beginPath();
+        ctx.arc(px, py, 6 + b.lum * 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (b.boost > 0) {
         ctx.strokeStyle = 'rgba(224, 112, 58, 0.6)';
         ctx.lineWidth = 1;
@@ -269,33 +278,37 @@ function draw() {
       ctx.arc(px, py, glowR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Accretion disk: a tilted ring, drawn behind and in front of the hole for depth.
-      const ringA = 0.25 + Math.min(0.7, b.lum * 0.5);
-      const tilt = -0.35 + Math.sin(b.spin * 0.15) * 0.05;
-      const rx = rs * 2.8, ry = rs * 0.9;
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = `rgba(224, 150, 80, ${ringA * 0.6})`;
-      ctx.beginPath();
-      ctx.ellipse(px, py, rx, ry, tilt, Math.PI, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = VOID;
-      ctx.beginPath();
-      ctx.arc(px, py, rs, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = `rgba(236, 230, 214, ${0.55 * appear})`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.strokeStyle = `rgba(240, 170, 100, ${ringA})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(px, py, rx, ry, tilt, 0, Math.PI);
-      ctx.stroke();
+      if (spritesReady()) {
+        drawBlackHoleSprite(b, px, py, rs, appear);
+      } else {
+        // Accretion disk: a tilted ring, drawn behind and in front of the hole for depth.
+        const ringA = 0.25 + Math.min(0.7, b.lum * 0.5);
+        const tilt = -0.35 + Math.sin(b.spin * 0.15) * 0.05;
+        const rx = rs * 2.8, ry = rs * 0.9;
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = `rgba(224, 150, 80, ${ringA * 0.6})`;
+        ctx.beginPath();
+        ctx.ellipse(px, py, rx, ry, tilt, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = VOID;
+        ctx.beginPath();
+        ctx.arc(px, py, rs, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(236, 230, 214, ${0.55 * appear})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(240, 170, 100, ${ringA})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(px, py, rx, ry, tilt, 0, Math.PI);
+        ctx.stroke();
+      }
       ctx.globalAlpha = prevAlpha;
     }
 
     if (b.type === 'planet') {
-      const r = 6 + Math.min(b.order, 3) * 1.5;
-      drawPlanet(b, px, py, r);
+      const r = (spritesReady() ? 9 : 6) + Math.min(b.order, 3) * (spritesReady() ? 2 : 1.5);
+      if (spritesReady()) drawPlanetSprite(b, px, py, r); else drawPlanet(b, px, py, r);
       if (b.order > 0.2) {
         ctx.strokeStyle = `rgba(111, 191, 160, ${Math.min(1, b.order / 2)})`;
         ctx.lineWidth = 1.2;
